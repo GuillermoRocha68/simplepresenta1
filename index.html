@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Rocha’s English Class - Interactive Worksheet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Lexend', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            min-height: 100vh;
+        }
+        .step-content { display: none; }
+        .step-content.active { display: block; }
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            border: 4px solid #3b82f6;
+        }
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .btn-primary:hover { transform: translateY(-2px); background-color: #2563eb; }
+        .btn-check {
+            background-color: #10b981;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        .feedback-correct { color: #059669; font-weight: bold; }
+        .feedback-wrong { color: #dc2626; font-weight: bold; }
+        .scrambled-word {
+            display: inline-block;
+            padding: 8px 16px;
+            margin: 4px;
+            background: #eff6ff;
+            border: 2px solid #bfdbfe;
+            border-radius: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .scrambled-word.used {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        select, input[type="text"], input[type="date"] {
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 8px;
+            outline: none;
+        }
+        select:focus, input:focus { border-color: #3b82f6; }
+        .activity-img {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-blue-600 mb-2">Mr. Rocha’s English Class</h1>
+            <p class="text-gray-600 italic">"Learning English is an Adventure!"</p>
+        </header>
+
+        <div class="card p-6 md:p-10">
+            <!-- Intro -->
+            <div id="step-intro" class="step-content active">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Student Information</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 mb-2 font-medium">Your Full Name:</label>
+                        <input type="text" id="studentName" placeholder="Type your name here..." class="w-full text-lg">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2 font-medium">Today's Date:</label>
+                        <input type="date" id="worksheetDate" class="w-full text-lg">
+                    </div>
+                    <div class="pt-6">
+                        <button onclick="nextStep('step-1')" class="btn-primary w-full md:w-auto">Start Worksheet</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 1 -->
+            <div id="step-1" class="step-content">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-blue-600">Activity 1: Ana's Day</h2>
+                    <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-bold">Part 1/4</span>
+                </div>
+                <div class="space-y-8" id="activity1-container"></div>
+                <div class="mt-8 flex flex-col md:flex-row gap-4 justify-between border-t pt-6">
+                    <button onclick="checkActivity1()" class="btn-check">Check My Answers</button>
+                    <button onclick="nextStep('step-2')" class="btn-primary">Go to Activity 2</button>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div id="step-2" class="step-content">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-blue-600">Activity 2: Listen & Write</h2>
+                    <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-bold">Part 2/4</span>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-xl border border-blue-200 mb-6">
+                    <p class="text-sm font-bold text-blue-800 mb-2 uppercase tracking-wide">Word Bank (Random Order):</p>
+                    <div id="activity2-wordbank" class="flex flex-wrap gap-x-4 gap-y-1 text-blue-700 font-medium italic"></div>
+                </div>
+                <p class="mb-6 text-gray-600 italic">Click the speaker icon, listen, and write.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="activity2-container"></div>
+                <div class="mt-8 flex flex-col md:flex-row gap-4 justify-between border-t pt-6">
+                    <button onclick="checkActivity2()" class="btn-check">Check My Spelling</button>
+                    <button onclick="nextStep('step-3')" class="btn-primary">Go to Activity 3</button>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div id="step-3" class="step-content">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-blue-600">Activity 3: Order the Words</h2>
+                    <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-bold">Part 3/4</span>
+                </div>
+                <div id="activity3-container" class="space-y-8"></div>
+                <div class="mt-8 flex flex-col md:flex-row gap-4 justify-between border-t pt-6">
+                    <button onclick="checkActivity3()" class="btn-check">Check My Sentences</button>
+                    <button onclick="nextStep('step-4')" class="btn-primary">Go to Activity 4</button>
+                </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div id="step-4" class="step-content">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-blue-600">Activity 4: Reading Time</h2>
+                    <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-bold">Part 4/4</span>
+                </div>
+                <div class="bg-yellow-50 p-6 rounded-xl border-l-8 border-yellow-400 mb-8">
+                    <h3 class="text-xl font-bold mb-4">A Busy Day for Ana</h3>
+                    <p id="readingText" class="leading-relaxed text-gray-800"></p>
+                </div>
+                <div id="activity4-questions" class="space-y-6"></div>
+                <div class="mt-10 p-6 bg-blue-50 rounded-2xl text-center">
+                    <button onclick="finishWorksheet()" class="btn-primary scale-110">Submit All Results</button>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div id="step-results" class="step-content">
+                <h2 class="text-3xl font-bold text-center text-blue-600 mb-6">Your Results</h2>
+                <div id="summaryContent" class="space-y-4"></div>
+                <div class="mt-8 text-center">
+                    <button onclick="window.location.reload()" class="text-blue-600 underline">Start Over</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const activity1Data = [
+            { img: 'image1.jpg', q: "What does Ana do?", a: "She goes to school." },
+            { img: 'image1.jpg', q: "How does Ana go to school?", a: "She walks to school." },
+            { img: 'image1.jpg', q: "What does Ana wear?", a: "She wears a school uniform." },
+            { img: 'image2.jpg', q: "What does Ana do in class?", a: "She listens to the teacher." },
+            { img: 'image2.jpg', q: "What does Ana do when she doesn’t understand?", a: "She asks the teacher questions." },
+            { img: 'image3.jpg', q: "What does Ana do in the recess?", a: "She plays with her friends." },
+            { img: 'image3.jpg', q: "When does Ana play with her friends?", a: "She plays with her friends in the recess." },
+            { img: 'image4.jpg', q: "What does Ana do when the classes finish?", a: "She goes home when the classes finish." },
+            { img: 'image5.jpg', q: "What does Ana do after school?", a: "She has lunch with her family." },
+            { img: 'image6.jpg', q: "What does Ana do after lunch?", a: "She does her homework." },
+            { img: 'image7.jpg', q: "What does Ana do before going to bed?", a: "She prays." }
+        ];
+
+        const verbs = ["does", "has", "makes", "plays", "studies", "eats", "watches", "listens", "read", "prays", "talks", "sleeps"];
+
+        const scrambledSentences = [
+            { original: "Ana always goes to school by bus" },
+            { original: "She eats a big breakfast every morning" },
+            { original: "The teacher talks about the new lesson" },
+            { original: "They play soccer during the long recess" },
+            { original: "Her mother cooks a very delicious lunch" },
+            { original: "Ana does her difficult math homework now" },
+            { original: "We watch a funny movie on Friday" },
+            { original: "He listens to music in his bedroom" },
+            { original: "My sister reads books in the library" },
+            { original: "The children sleep early on school days" }
+        ];
+
+        const readingContent = `Ana is a young student who lives in a small city. Every morning, she wakes up at six o'clock. She washes her face and brushes her teeth. Then, she eats bread and drinks milk for breakfast. She goes to school by bus with her brother. At school, Ana studies English, Math, and Science. She loves English class because she likes to read stories. During recess, she plays games with her best friends on the patio. After school, she returns home and helps her mother in the kitchen. She does her homework before dinner. In the evening, she watches television for thirty minutes and then she goes to bed. She is very happy with her daily routine.`;
+
+        const activity4Questions = [
+            { q: "What time does Ana wake up?", options: ["Six o'clock", "Seven o'clock", "Eight o'clock"], a: "Six o'clock" },
+            { q: "How does she go to school?", options: ["By car", "By bus", "Walking"], a: "By bus" },
+            { q: "What does she drink for breakfast?", options: ["Juice", "Water", "Milk"], a: "Milk" },
+            { q: "Who does she go to school with?", options: ["Her mother", "Her brother", "Her sister"], a: "Her brother" },
+            { q: "What is her favorite subject?", options: ["Math", "Science", "English"], a: "English" },
+            { q: "Where does she play with her friends?", options: ["In the classroom", "On the patio", "At the park"], a: "On the patio" },
+            { q: "What does she do before dinner?", options: ["Watches TV", "Does homework", "Plays games"], a: "Does homework" },
+            { q: "How long does she watch television?", options: ["One hour", "Thirty minutes", "Ten minutes"], a: "Thirty minutes" }
+        ];
+
+        let scores = { act1: 0, act2: 0, act3: 0, act4: 0 };
+        const totals = { act1: activity1Data.length, act2: verbs.length, act3: scrambledSentences.length, act4: activity4Questions.length };
+
+        function speak(text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function nextStep(id) {
+            document.querySelectorAll('.step-content').forEach(e => e.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function init() {
+            // Act 1
+            const c1 = document.getElementById('activity1-container');
+            const allAns = activity1Data.map(i => i.a);
+            activity1Data.forEach((item, i) => {
+                let opts = [...allAns].sort(() => Math.random() - 0.5).slice(0, 3);
+                if (!opts.includes(item.a)) opts[0] = item.a;
+                opts.sort(() => Math.random() - 0.5);
+                const d = document.createElement('div');
+                d.className = "flex flex-col md:flex-row gap-6 items-center p-4 border rounded-xl";
+                d.innerHTML = `
+                    <div class="flex-shrink-0">
+                        <img src="${item.img}" alt="Illustration" class="activity-img" onerror="this.src='https://via.placeholder.com/150?text=No+Image'">
+                    </div>
+                    <div class="flex-grow w-full">
+                        <p class="font-bold mb-2">${i+1}. ${item.q}</p>
+                        <select id="act1-q${i}" class="w-full">
+                            <option value="">-- Choose --</option>
+                            ${opts.map(o => `<option value="${o}">${o}</option>`).join('')}
+                        </select>
+                        <p id="act1-fb-${i}" class="mt-1 text-sm"></p>
+                    </div>`;
+                c1.appendChild(d);
+            });
+
+            // Act 2
+            const cWordBank = document.getElementById('activity2-wordbank');
+            const shuffledVerbs = [...verbs].sort(() => Math.random() - 0.5);
+            cWordBank.textContent = shuffledVerbs.join(' • ');
+
+            const c2 = document.getElementById('activity2-container');
+            verbs.forEach((v, i) => {
+                const d = document.createElement('div');
+                d.className = "flex items-center gap-3 p-2 border rounded-lg bg-white";
+                d.innerHTML = `
+                    <button onclick="speak('${v}')" class="p-2 bg-blue-50 rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-volume-up" viewBox="0 0 16 16">
+                            <path d="M11.536 14.01A8.473 8.473 0 0 0 14.026 8a8.473 8.473 0 0 0-2.49-6.01l-.708.707A7.476 7.476 0 0 1 13.025 8c0 2.071-.84 3.946-2.197 5.303l.708.707z"/>
+                            <path d="M10.121 12.596A6.48 6.48 0 0 0 12.025 8a6.48 6.48 0 0 0-1.904-4.596l-.707.707A5.483 5.483 0 0 1 11.025 8a5.483 5.483 0 0 1-1.61 3.89l.706.706z"/>
+                            <path d="M8.707 11.182A4.486 4.486 0 0 0 10.025 8a4.486 4.486 0 0 0-1.318-3.182L8 5.525A3.489 3.489 0 0 1 9.025 8c0 .966-.392 1.841-1.025 2.475l.707.707z"/>
+                            <path d="M6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06z"/>
+                        </svg>
+                    </button>
+                    <input type="text" id="act2-v${i}" class="flex-grow" placeholder="Type verb...">
+                    <span id="act2-fb-${i}"></span>`;
+                c2.appendChild(d);
+            });
+
+            // Act 3
+            const c3 = document.getElementById('activity3-container');
+            scrambledSentences.forEach((s, i) => {
+                const words = s.original.split(' ');
+                const mix = [...words].sort(() => Math.random() - 0.5);
+                const d = document.createElement('div');
+                d.className = "p-4 border rounded-xl";
+                d.innerHTML = `
+                    <div class="flex justify-between mb-2">
+                        <span class="font-bold">Sentence ${i+1}</span>
+                        <button onclick="speak('${s.original.replace(/'/g, "\\'")}')" class="text-xs text-blue-500">Listen</button>
+                    </div>
+                    <div id="pool-${i}" class="mb-3">
+                        ${mix.map(w => `<span class="scrambled-word" onclick="useWord(${i}, '${w.replace(/'/g, "\\'")}', this)">${w}</span>`).join('')}
+                    </div>
+                    <div id="res-${i}" class="min-h-[40px] p-2 bg-gray-50 rounded flex flex-wrap gap-2 border"></div>
+                    <button onclick="clearWords(${i})" class="text-[10px] mt-1 text-red-400 underline">Clear</button>
+                    <p id="act3-fb-${i}" class="text-sm mt-1"></p>`;
+                c3.appendChild(d);
+            });
+
+            // Act 4
+            document.getElementById('readingText').innerText = readingContent;
+            const c4 = document.getElementById('activity4-questions');
+            activity4Questions.forEach((q, i) => {
+                const d = document.createElement('div');
+                d.className = "p-4 border rounded-xl";
+                d.innerHTML = `
+                    <p class="font-bold mb-2">${i+1}. ${q.q}</p>
+                    <div class="space-y-1">
+                        ${q.options.map(o => `
+                            <label class="flex items-center gap-2">
+                                <input type="radio" name="act4-q${i}" value="${o}"> <span>${o}</span>
+                            </label>`).join('')}
+                    </div>
+                    <p id="act4-fb-${i}" class="text-sm mt-1"></p>`;
+                c4.appendChild(d);
+            });
+        }
+
+        window.useWord = (idx, word, el) => {
+            const res = document.getElementById(`res-${idx}`);
+            const s = document.createElement('span');
+            s.className = "bg-white border px-2 py-1 rounded cursor-pointer";
+            s.innerText = word;
+            s.onclick = () => { s.remove(); el.classList.remove('used'); };
+            res.appendChild(s);
+            el.classList.add('used');
+        };
+
+        window.clearWords = (idx) => {
+            document.getElementById(`res-${idx}`).innerHTML = '';
+            document.querySelectorAll(`#pool-${idx} .scrambled-word`).forEach(e => e.classList.remove('used'));
+        };
+
+        function checkActivity1() {
+            let c = 0;
+            activity1Data.forEach((item, i) => {
+                const v = document.getElementById(`act1-q${i}`).value;
+                const fb = document.getElementById(`act1-fb-${i}`);
+                if (v === item.a) { c++; fb.innerText = "✓"; fb.className = "mt-1 text-sm feedback-correct"; }
+                else { fb.innerText = v ? `✗ ${item.a}` : "Empty"; fb.className = "mt-1 text-sm feedback-wrong"; }
+            });
+            scores.act1 = c;
+        }
+
+        function checkActivity2() {
+            let c = 0;
+            verbs.forEach((v, i) => {
+                const val = document.getElementById(`act2-v${i}`).value.toLowerCase().trim();
+                const fb = document.getElementById(`act2-fb-${i}`);
+                if (val === v) { c++; fb.innerText = "✓"; fb.className = "feedback-correct"; }
+                else { fb.innerText = "✗"; fb.className = "feedback-wrong"; }
+            });
+            scores.act2 = c;
+        }
+
+        function checkActivity3() {
+            let c = 0;
+            scrambledSentences.forEach((item, i) => {
+                const cur = Array.from(document.getElementById(`res-${i}`).children).map(e => e.innerText).join(' ');
+                const fb = document.getElementById(`act3-fb-${i}`);
+                if (cur === item.original) { c++; fb.innerText = "✓ Correct"; fb.className = "text-sm mt-1 feedback-correct"; }
+                else { fb.innerText = "✗ Incorrect"; fb.className = "text-sm mt-1 feedback-wrong"; }
+            });
+            scores.act3 = c;
+        }
+
+        function finishWorksheet() {
+            checkActivity1(); checkActivity2(); checkActivity3();
+            let c4 = 0;
+            activity4Questions.forEach((q, i) => {
+                const sel = document.querySelector(`input[name="act4-q${i}"]:checked`);
+                const fb = document.getElementById(`act4-fb-${i}`);
+                if (sel && sel.value === q.a) { c4++; fb.innerText = "✓"; fb.className = "text-sm mt-1 feedback-correct"; }
+                else { fb.innerText = "✗"; fb.className = "text-sm mt-1 feedback-wrong"; }
+            });
+            scores.act4 = c4;
+
+            const name = document.getElementById('studentName').value || "Student";
+            const date = document.getElementById('worksheetDate').value;
+            const total = scores.act1 + scores.act2 + scores.act3 + scores.act4;
+            const max = totals.act1 + totals.act2 + totals.act3 + totals.act4;
+            const pct = Math.round((total / max) * 100);
+
+            document.getElementById('summaryContent').innerHTML = `
+                <div class="p-6 bg-blue-50 rounded-xl border">
+                    <p><strong>Name:</strong> ${name} | <strong>Date:</strong> ${date}</p>
+                    <p class="text-3xl font-bold mt-4">${total} / ${max} (${pct}%)</p>
+                    <p class="mt-4"><strong>Activity 1:</strong> ${scores.act1}/${totals.act1}</p>
+                    <p><strong>Activity 2:</strong> ${scores.act2}/${totals.act2}</p>
+                    <p><strong>Activity 3:</strong> ${scores.act3}/${totals.act3}</p>
+                    <p><strong>Activity 4:</strong> ${scores.act4}/${totals.act4}</p>
+                    <p class="mt-4 p-3 bg-white border-l-4 border-blue-400"><strong>Teacher Tip:</strong> ${pct > 70 ? "Great job! Keep it up." : "Good try! Practice makes perfect."}</p>
+                </div>`;
+            nextStep('step-results');
+        }
+
+        window.onload = () => {
+            init();
+            document.getElementById('worksheetDate').valueAsDate = new Date();
+        };
+    </script>
+</body>
+</html>
